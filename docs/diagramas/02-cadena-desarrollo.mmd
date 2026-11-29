@@ -1,0 +1,55 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 15px
+    primaryColor: "#DEEAF6"
+    primaryBorderColor: "#2E74B5"
+    primaryTextColor: "#1F2937"
+    lineColor: "#44546A"
+    clusterBkg: "#F7F9FC"
+    clusterBorder: "#8EA9C8"
+    edgeLabelBackground: "#E2EFDA"
+  flowchart:
+    curve: basis
+    htmlLabels: true
+    padding: 12
+    wrappingWidth: 420
+---
+%% ideacom IDS - Cadena de desarrollo, integración continua y despliegue (Fase III)
+flowchart LR
+  DEV["<b>Desarrollador</b><br/>Fedora: git + GitHub CLI (gh)<br/>Windows: compilación y pruebas<br/>locales con Maven y GlassFish"]
+
+  subgraph GH["<b>GitHub</b>"]
+    ACAD["<b>AL07075185/ideacom-ids</b> · público<br/>MVP v1.1 completo autorizado por ideacom<br/>master · develop · feature/* · fix/*<br/>issues · milestones Beta, RC, GA y Roadmap<br/>releases v1.1.0-beta, v1.1.0-rc.1, v1.1.0 · wiki"]
+    PRIV["<b>ideacom-dev/ids-web</b> · privado<br/>núcleo del código, propiedad de ideacom<br/>ramas master y develop · tag v1.1.0<br/>configuración real en deploy/produccion"]
+  end
+
+  ZB["<b>Zube</b> · administración del proyecto<br/>Entrada → Backlog → Por hacer →<br/>En proceso → En revisión → Terminado<br/>Sprint 1 (Fase III) · Sprint 2 (Fase IV)"]
+  TUN["<b>Cloudflare Tunnel</b><br/>drone.ideacom.mx<br/>HTTPS sin abrir puertos"]
+
+  subgraph VM["<b>VM Ubuntu · Docker Compose</b>"]
+    DS["<b>Drone server 2</b><br/>recibe webhooks y reporta estados"]
+    DR["<b>Drone runner (docker)</b><br/>maven:3.9-eclipse-temurin-21<br/>mvn -B clean verify · 55 pruebas JUnit"]
+  end
+
+  VPS["<b>Servidor de producción (AWS Lightsail)</b><br/>actualizar-ids.sh &lt;tag&gt;<br/>respaldo → git fetch del tag →<br/>mvn package → asadmin deploy"]
+
+  DEV -- "rama por tarea<br/>+ pull request" --> ACAD
+  DEV -- "push a develop" --> PRIV
+  ACAD -- "sincroniza issues,<br/>PR y estados" --> ZB
+  ACAD -- "webhook push / PR" --> TUN
+  TUN --> DS
+  DS --> DR
+  DS -. "status checks<br/>drone/push · drone/pr" .-> ACAD
+  ACAD -- "tags de versión" --> VPS
+
+  classDef azul fill:#DEEAF6,stroke:#2E74B5,stroke-width:2px,color:#1F2937
+  classDef gris fill:#F2F2F2,stroke:#7F7F7F,stroke-width:2px,color:#1F2937
+  classDef externo fill:#FFF2CC,stroke:#BF9000,stroke-width:2px,color:#1F2937
+  classDef prod fill:#E2EFDA,stroke:#548235,stroke-width:2px,color:#1F2937
+  class DEV,ACAD,DS,DR azul
+  class PRIV gris
+  class ZB,TUN externo
+  class VPS prod
