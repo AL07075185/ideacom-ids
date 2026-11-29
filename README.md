@@ -1,48 +1,82 @@
 # ideacom IDS — Infrastructure & Device Status
 
 [![Build Status](https://drone.ideacom.mx/api/badges/AL07075185/ideacom-ids/status.svg?ref=refs/heads/develop)](https://drone.ideacom.mx/AL07075185/ideacom-ids)
+[![Versión](https://img.shields.io/github/v/release/AL07075185/ideacom-ids?label=versi%C3%B3n)](https://github.com/AL07075185/ideacom-ids/releases/latest)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Jakarta EE 11](https://img.shields.io/badge/Jakarta%20EE-11-blue)
 
-Sistema ligero de monitoreo de disponibilidad de dispositivos para **ideacom**. Un agente instalado en cada equipo reporta su estado a una API REST en la nube, que detecta desconexiones, apagados y pérdidas de internet, guarda el historial y calcula la disponibilidad. Un panel web permite al área de soporte consultar el estado, aprobar equipos, ver el mapa de red y gestionar incidencias.
+Sistema ligero de **monitoreo de disponibilidad de dispositivos** para **ideacom**. Un agente instalado en cada equipo reporta su estado a una API REST en la nube, que detecta desconexiones, apagados y pérdidas de internet, guarda el historial y calcula la disponibilidad. Un panel web permite al área de soporte consultar el estado, aprobar equipos, ver el mapa de red, gestionar incidencias y generar reportes.
 
 > Proyecto integrador del certificado **Desarrollo de proyectos con Java** (Universidad Tecmilenio), Taller de productividad basada en herramientas tecnológicas.
-> Este es el **repositorio académico**: contiene la versión 1 (MVP) autorizada por ideacom para su evaluación. El producto es propiedad de ideacom y su evolución continúa en un repositorio privado de la empresa.
+> Este es el **repositorio académico**: contiene la versión 1 (MVP) completa, publicada con autorización de ideacom para su evaluación. El producto es propiedad de ideacom y su evolución continúa en un repositorio privado de la empresa.
+
+| | |
+|---|---|
+| **Producto en línea** | https://ids.ideacom.mx |
+| **Versión actual** | [v1.1.0](https://github.com/AL07075185/ideacom-ids/releases/tag/v1.1.0) (GA, 26/11/2026), con `ids-api.war`, `ids-web.war` e `ids-agente.jar` adjuntos |
+| **Documentación completa** | [Wiki del proyecto](https://github.com/AL07075185/ideacom-ids/wiki) |
+| **Integración continua** | [Drone CI](https://drone.ideacom.mx/AL07075185/ideacom-ids): 55 pruebas JUnit en cada push y pull request |
 
 ## Tabla de contenidos
 
-1. [Problema](#problema)
-2. [Solución](#solución)
-3. [Arquitectura](#arquitectura)
-4. [Estructura del repositorio](#estructura-del-repositorio)
-5. [Requisitos](#requisitos)
-6. [Compilar y ejecutar las pruebas](#compilar-y-ejecutar-las-pruebas)
-7. [Instalación y configuración](docs/INSTALACION.md)
-8. [API REST y reglas de estado](docs/api-y-reglas.md)
-9. [Modelo de datos](docs/modelo-datos.md)
-10. [Flujo de trabajo: ramas, issues y milestones](#flujo-de-trabajo)
-11. [Cómo contribuir](CONTRIBUTING.md)
-12. [Roadmap](docs/roadmap.md)
-13. [Licencia](#licencia)
+**En este archivo (resumen ejecutivo)**
+1. [Descripción](#descripción)
+2. [Problema identificado](#problema-identificado)
+3. [Solución](#solución)
+4. [Arquitectura](#arquitectura)
+5. [Inicio rápido](#inicio-rápido)
+6. [Versiones](#versiones)
+7. [Licencia](#licencia)
 
-## Problema
+**En la wiki**
 
-El área de Soporte y Servicios de TI de ideacom se entera de las fallas cuando el cliente llama, lleva el inventario en hojas de cálculo y no tiene historial ni métricas de disponibilidad de los equipos que atiende.
+| Sección | Páginas |
+|---|---|
+| Requerimientos | [Servidores, Java, base de datos y paquetes](https://github.com/AL07075185/ideacom-ids/wiki/Requerimientos) |
+| Instalación | [Ambiente de desarrollo](https://github.com/AL07075185/ideacom-ids/wiki/Instalacion-del-ambiente-de-desarrollo) · [Pruebas manuales y CI](https://github.com/AL07075185/ideacom-ids/wiki/Pruebas) · [Producción en AWS](https://github.com/AL07075185/ideacom-ids/wiki/Instalacion-en-produccion) · [Agente en Windows y Linux](https://github.com/AL07075185/ideacom-ids/wiki/Instalacion-del-agente) |
+| Configuración | [Archivos del producto y de sus requerimientos](https://github.com/AL07075185/ideacom-ids/wiki/Configuracion) |
+| Uso | [Manual de usuario](https://github.com/AL07075185/ideacom-ids/wiki/Manual-de-usuario) · [Manual del administrador](https://github.com/AL07075185/ideacom-ids/wiki/Manual-del-administrador) · [Solución de problemas](https://github.com/AL07075185/ideacom-ids/wiki/Solucion-de-problemas) |
+| Contribución | [Guía de contribución](https://github.com/AL07075185/ideacom-ids/wiki/Contribucion) · [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Roadmap | [Funciones fuera de la versión 1](https://github.com/AL07075185/ideacom-ids/wiki/Roadmap) |
+| Arquitectura | [Componentes, estados y cadena de desarrollo](https://github.com/AL07075185/ideacom-ids/wiki/Arquitectura) |
+
+**Documentación técnica en el repositorio:** [contrato de la API y reglas de negocio](docs/api-y-reglas.md) · [modelo de datos](docs/modelo-datos.md) · [guía rápida de instalación](docs/INSTALACION.md)
+
+## Descripción
+
+ideacom IDS es una versión ligera de una plataforma de monitoreo de disponibilidad, pensada para la operación diaria del área de **Soporte y Servicios de TI** de ideacom:
+
+- **Agente** de unos 60 KB, sin dependencias, para Windows y Linux: se registra solo, envía un latido cada 60 segundos y avisa cuando el equipo arranca o se apaga.
+- **Detección automática** de desconexiones (3 latidos perdidos), pérdidas de internet y apagados normales, con historial de eventos por equipo.
+- **Disponibilidad** de 24 horas, 7 días y 30 días; los apagados normales no cuentan como caída.
+- **Panel web** con dashboard, inventario, mapa lógico de red, incidencias y administración por rol (ADMIN y USUARIO).
+- **Reporte imprimible** de disponibilidad (Servlet + JSP + JSTL) y **exportación** a CSV y JSON.
+- **Portabilidad**: importación de dispositivos con vista previa, y respaldo y restauración en JSON.
+
+## Problema identificado
+
+El área de soporte de ideacom se entera de las fallas **cuando el cliente llama**. El inventario de equipos se lleva en hojas de cálculo, no hay historial de caídas ni métricas de disponibilidad, y no existe evidencia objetiva para medir el servicio ni para justificar cambios de equipo.
+
+Las soluciones comerciales cobran licencias o suscripciones por equipo, y las herramientas libres suelen ser pesadas, difíciles de mantener o envían telemetría a terceros. ideacom necesitaba una solución propia, ligera, segura y bajo su control.
 
 ## Solución
 
 | Componente | Módulo | Función |
 |---|---|---|
-| Agente | `ids-agente` (JAR) | Registra el equipo con su inventario y envía un latido cada 60 s; guarda eventos si pierde comunicación. |
-| API REST | `ids-api` (WAR) | Recibe reportes, aplica la máquina de estados, detecta desconexiones cada 30 s y calcula la disponibilidad. |
-| Panel web | `ids-web` (WAR) | Dashboard, dispositivos, mapa de red, incidencias y administración por rol. |
-| Común | `ids-common` (JAR) | Reglas de estado, cálculo de disponibilidad y DTO compartidos. |
+| Agente | `ids-agente` (JAR) | Registra el equipo con su inventario y envía un latido cada 60 s; guarda los eventos si pierde comunicación y explica la causa al volver |
+| API REST | `ids-api` (WAR) | Recibe reportes, aplica la máquina de estados, detecta desconexiones cada 30 s, calcula la disponibilidad y genera el reporte |
+| Panel web | `ids-web` (WAR) | Dashboard, dispositivos, mapa de red, incidencias y administración por rol |
+| Común | `ids-common` (JAR) | Reglas de estado, cálculo de disponibilidad y DTO compartidos |
+
+**Beneficios para ideacom:** detección de fallas antes de que llame el cliente, inventario actualizado automáticamente, métricas de disponibilidad para cada sitio y un producto propio que puede ofrecer a sus clientes.
 
 ## Arquitectura
 
-Microservicios desplegables por separado que se comunican por REST/JSON: Java 21, Jakarta EE 11 sobre GlassFish 8, MySQL/MariaDB y Nginx con HTTPS en un VPS de AWS.
+Microservicios desplegables por separado que se comunican por REST/JSON sobre HTTPS: **Java 21** y **Jakarta EE 11** sobre **GlassFish 8**, **MySQL 8** y **Nginx** con HTTPS de Let's Encrypt en un VPS de **AWS Lightsail**.
 
-![Diagrama de despliegue](docs/img/02-despliegue.png)
+![Arquitectura en producción](docs/img/arquitectura-produccion.png)
 
-## Estructura del repositorio
+Detalle de componentes, máquina de estados, seguridad y cadena de CI en la [wiki: Arquitectura](https://github.com/AL07075185/ideacom-ids/wiki/Arquitectura).
 
 ```
 ├── ids-common/   reglas de negocio y DTO compartidos
@@ -51,35 +85,30 @@ Microservicios desplegables por separado que se comunican por REST/JSON: Java 21
 ├── ids-agente/   agente de monitoreo (Java sin dependencias)
 ├── db/           esquema, datos iniciales y migraciones
 ├── deploy/       GlassFish, Nginx e instaladores del agente
-└── docs/         documentación y diagramas
+└── docs/         documentación técnica y diagramas
 ```
 
-## Requisitos
+## Inicio rápido
 
-- JDK 21 (Eclipse Temurin u OpenJDK)
-- Maven 3.9 o superior
-- Eclipse GlassFish 8.0
-- MySQL 8.0 o MariaDB 10.6+
-- Nginx (solo producción)
-
-## Compilar y ejecutar las pruebas
+Requisitos: JDK 21, Maven 3.8+, GlassFish 8 y MySQL 8 (detalle en [Requerimientos](https://github.com/AL07075185/ideacom-ids/wiki/Requerimientos)).
 
 ```bash
-git clone git@github.com:AL07075185/ideacom-ids.git
+git clone https://github.com/AL07075185/ideacom-ids.git
 cd ideacom-ids
-mvn -B clean verify        # compila los módulos y ejecuta las pruebas JUnit 5
+mvn -B clean verify                 # compila los 4 módulos y ejecuta las 55 pruebas JUnit
 ```
 
-Las mismas pruebas se ejecutan en [Drone CI](https://drone.ideacom.mx/AL07075185/ideacom-ids) en cada push y pull request, dentro del contenedor `maven:3.9-eclipse-temurin-21` (archivo `.drone.yml`).
+Después sigue la [instalación del ambiente de desarrollo](https://github.com/AL07075185/ideacom-ids/wiki/Instalacion-del-ambiente-de-desarrollo) para crear la base de datos, configurar GlassFish y abrir el panel en `http://localhost:8080/ids-web/`.
 
-## Flujo de trabajo
+## Versiones
 
-- `master`: versiones liberadas, marcadas con tags (`v1.1.0-beta`, `v1.1.0-rc.1`, `v1.1.0`).
-- `develop`: integración diaria; rama por defecto.
-- `feature/...` y `fix/...`: una rama por issue, integrada a `develop` mediante pull request con Drone CI en verde.
-- Cada requerimiento de la especificación es un **issue** con descripción, análisis y solución, etiquetado por elemento y prioridad.
-- **Milestones:** Beta (26/11/2026), RC (30/11/2026), GA (01/12/2026) y Roadmap (fuera de la versión 1).
-- Tablero Kanban en **Zube** sincronizado con los issues.
+| Versión | Fecha | Milestone | Notas |
+|---|---|---|---|
+| [v1.1.0](https://github.com/AL07075185/ideacom-ids/releases/tag/v1.1.0) | 26/11/2026 | GA | Versión final, desplegada en producción |
+| [v1.1.0-rc.1](https://github.com/AL07075185/ideacom-ids/releases/tag/v1.1.0-rc.1) | 25/11/2026 | RC | Validada con equipos reales |
+| [v1.1.0-beta](https://github.com/AL07075185/ideacom-ids/releases/tag/v1.1.0-beta) | 25/11/2026 | Beta | MVP integrado y desplegado en AWS |
+
+Flujo de trabajo: `master` (versiones liberadas con etiqueta), `develop` (integración, rama por defecto) y una rama `feature/…` o `fix/…` por issue, integrada con pull request y Drone CI en verde. Los requerimientos son issues con descripción, análisis y solución, organizados en los milestones Beta, RC, GA y Roadmap, y en un tablero Kanban de Zube.
 
 ## Autor
 

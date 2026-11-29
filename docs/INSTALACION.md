@@ -2,7 +2,7 @@
 
 **IDS: Infrastructure & Device Status.** Versión lite de una plataforma de monitoreo de disponibilidad. Un agente ligero en cada equipo se registra solo, envía un latido periódico a una API REST y avisa cuando el equipo se apaga. Un panel web muestra el estado, el historial, la disponibilidad, un mapa lógico de la red y las incidencias.
 
-> Guía rápida para compilar y probar. La documentación completa (Fase IV) se agregará después.
+> Guía rápida para compilar y probar. La documentación completa está en la [wiki del proyecto](https://github.com/AL07075185/ideacom-ids/wiki).
 
 ## Arquitectura
 

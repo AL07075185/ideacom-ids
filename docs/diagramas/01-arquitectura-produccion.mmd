@@ -1,0 +1,70 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 15px
+    primaryColor: "#DEEAF6"
+    primaryBorderColor: "#2E74B5"
+    primaryTextColor: "#1F2937"
+    lineColor: "#44546A"
+    clusterBkg: "#F7F9FC"
+    clusterBorder: "#8EA9C8"
+    edgeLabelBackground: "#E2EFDA"
+  flowchart:
+    curve: basis
+    htmlLabels: true
+    padding: 12
+    wrappingWidth: 420
+---
+%% ideacom IDS - Arquitectura en producción (Fase III)
+flowchart TB
+  subgraph LAN["<b>Red del cliente u oficina de ideacom</b>"]
+    W["PC Windows 10/11<br/><b>ids-agente.jar</b><br/>Java 21 · tarea programada"]
+    L["Servidor Linux / VM<br/><b>ids-agente.jar</b><br/>servicio systemd"]
+    NV["NVR · switch · impresora<br/>alta manual en el panel<br/>(sin agente)"]
+  end
+  subgraph USR["<b>Usuarios de ideacom</b>"]
+    B["Navegador web<br/><b>Administrador / Usuario</b><br/>panel ids-web"]
+  end
+  subgraph EXT["<b>Servicios externos</b>"]
+    CF["<b>Cloudflare DNS</b><br/>ids.ideacom.mx<br/>registro A → IP estática<br/>modo DNS only"]
+    LE["<b>Let's Encrypt</b><br/>certificado TLS<br/>renovación con certbot"]
+  end
+  subgraph AWS["<b>AWS Lightsail · ids-produccion</b> · Ohio · Ubuntu 24.04 LTS · 2 vCPU · 4 GB · 80 GB SSD · IP estática"]
+    FW["<b>Firewall</b><br/>Lightsail + ufw + fail2ban<br/>entrada solo 22 · 80 · 443"]
+    NG["<b>Servidor web: Nginx</b><br/>:443 TLS 1.3 · :80 → 443<br/>proxy inverso · encabezados de seguridad"]
+    subgraph GF["<b>Servidor de aplicación: GlassFish 8.0.5</b> · Java 21 · 127.0.0.1:8080"]
+      WW["<b>ids-web.war</b> · /ids-web<br/>HTML · JavaScript · Bootstrap 5"]
+      WA["<b>ids-api.war</b> · /ids-api/api/v1<br/>JAX-RS · JPA · detector de desconexiones<br/>reporte JSP · seguridad por token"]
+      PL["Pool <b>idsPool</b> → jdbc/idsDS<br/>contraseña como password alias"]
+    end
+    MY[("<b>MySQL 8.0</b><br/>ideacom_ids · UTC<br/>127.0.0.1:3306")]
+    BK["<b>Respaldos</b><br/>mysqldump diario (14 días)<br/>snapshots de Lightsail"]
+  end
+
+  W -- "HTTPS :443<br/>latido cada 60 s" --> FW
+  L -- "HTTPS :443<br/>latido cada 60 s" --> FW
+  B -- "HTTPS :443" --> FW
+  CF -. "nombre → IP" .-> FW
+  LE -. "certificado TLS" .-> NG
+  FW --> NG
+  NG -- "/ids-web/" --> WW
+  NG -- "/ids-api/" --> WA
+  WA --> PL
+  PL -- "JDBC" --> MY
+  MY -.-> BK
+
+  classDef agente fill:#DEEAF6,stroke:#2E74B5,stroke-width:2px,color:#1F2937
+  classDef gris fill:#F2F2F2,stroke:#7F7F7F,stroke-width:2px,color:#1F2937
+  classDef externo fill:#FFF2CC,stroke:#BF9000,stroke-width:2px,color:#1F2937
+  classDef seguridad fill:#FBE4D5,stroke:#C55A11,stroke-width:2px,color:#1F2937
+  classDef datos fill:#E2EFDA,stroke:#548235,stroke-width:2px,color:#1F2937
+  class W,L,B,NG,WW,WA,PL agente
+  class NV gris
+  class CF,LE externo
+  class FW seguridad
+  class MY,BK datos
+  style AWS fill:#F2F7FC,stroke:#2E74B5,stroke-width:3px
+  style GF fill:#FFFFFF,stroke:#2E74B5,stroke-width:2px
+  style EXT fill:#FFFFFF,stroke:#A6A6A6,stroke-dasharray:6 4
