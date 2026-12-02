@@ -16,6 +16,13 @@ Sistema ligero de **monitoreo de disponibilidad de dispositivos** para **ideacom
 | **Versión actual** | [v1.1.0](https://github.com/AL07075185/ideacom-ids/releases/tag/v1.1.0) (GA, 26/11/2026), con `ids-api.war`, `ids-web.war` e `ids-agente.jar` adjuntos |
 | **Documentación completa** | [Wiki del proyecto](https://github.com/AL07075185/ideacom-ids/wiki) |
 | **Integración continua** | [Drone CI](https://drone.ideacom.mx/AL07075185/ideacom-ids): 55 pruebas JUnit en cada push y pull request |
+| **Video de demostración** | [Ver en YouTube](https://www.youtube.com/watch?v=T6Isa3ZUkC0) (≈ 11 min) |
+
+## Video de demostración
+
+[![Video de demostración de ideacom IDS v1.1.0](https://img.youtube.com/vi/T6Isa3ZUkC0/hqdefault.jpg)](https://www.youtube.com/watch?v=T6Isa3ZUkC0)
+
+Recorrido de la versión 1.1.0 en producción: infraestructura en AWS, instalación de los agentes, aprobación de equipos, monitoreo en vivo, reportes, seguridad y cómo se construyó el proyecto.
 
 ## Tabla de contenidos
 
